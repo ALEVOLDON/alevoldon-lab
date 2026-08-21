@@ -23,6 +23,7 @@ type LabState = {
   stats: Stats;
   select: (id: string | null) => void;
   hover: (id: string | null) => void;
+  releaseHover: (id: string) => void;
   setFilter: (filter: Filter) => void;
   toggleMute: () => void;
   setReducedMotion: (value: boolean) => void;
@@ -44,7 +45,9 @@ function loadLang(): Lang {
   return navigator.language.toLowerCase().startsWith("ru") ? "ru" : "en";
 }
 
-export const useLab = create<LabState>((set) => ({
+let hoverTimer = 0;
+
+export const useLab = create<LabState>((set, get) => ({
   selectedId: null,
   hoveredId: null,
   filter: "all",
@@ -55,7 +58,18 @@ export const useLab = create<LabState>((set) => ({
   hydrated: false,
   stats: { publicRepos: PROFILE.publicRepos, followers: PROFILE.followers },
   select: (id) => set({ selectedId: id }),
-  hover: (id) => set({ hoveredId: id }),
+  hover: (id) => {
+    if (typeof window !== "undefined") window.clearTimeout(hoverTimer);
+    set({ hoveredId: id });
+  },
+  releaseHover: (id) => {
+    if (typeof window === "undefined") return;
+    window.clearTimeout(hoverTimer);
+    hoverTimer = window.setTimeout(() => {
+      const s = get();
+      if (s.hoveredId === id && s.selectedId !== id) set({ hoveredId: null });
+    }, 200);
+  },
   setFilter: (filter) => set({ filter, selectedId: null }),
   toggleMute: () => set((s) => ({ muted: !s.muted })),
   setReducedMotion: (reducedMotion) => set({ reducedMotion }),

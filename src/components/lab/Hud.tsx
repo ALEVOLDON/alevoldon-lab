@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowUpRight, ExternalLink, Github, X } from "lucide-react";
 import { PILLARS, PROFILE, PROJECTS, projectById, type Pillar, type Project } from "@/lib/profile";
@@ -193,23 +193,6 @@ export function Hud() {
   );
 }
 
-function ProjectCover({ src }: { src: string }) {
-  const [ok, setOk] = useState(true);
-  if (!ok) {
-    return <div className="h-28 rounded-md bg-elevated sm:h-32" aria-hidden="true" />;
-  }
-  return (
-    <img
-      src={src}
-      alt=""
-      width={640}
-      height={320}
-      onError={() => setOk(false)}
-      className="h-28 w-full rounded-md object-cover outline outline-1 -outline-offset-1 outline-accent/20 sm:h-32"
-    />
-  );
-}
-
 function ProjectCard({
   project,
   lang,
@@ -226,28 +209,32 @@ function ProjectCard({
   onOpen: () => void;
 }) {
   const ui = useUi();
+  const hover = useLab((s) => s.hover);
 
   return (
     <aside
       className={cn(
         "pointer-events-auto",
         preview && "hidden sm:block",
-        "absolute inset-x-0 bottom-0 sm:inset-auto sm:top-[5.75rem] sm:right-6 sm:left-auto sm:w-[24rem] sm:bottom-auto",
+        "absolute inset-x-0 bottom-0 sm:inset-auto sm:top-1/2 sm:right-6 sm:left-auto sm:w-[22.5rem] sm:-translate-y-1/2",
       )}
+      onPointerEnter={() => hover(project.id)}
+      onPointerLeave={() => {
+        if (!selected) hover(null);
+      }}
     >
       <div
         className={cn(
-          "hud-panel max-h-[min(72dvh,36rem)] overflow-y-auto p-4 sm:rounded-xl sm:p-5",
+          "hud-panel p-4 sm:rounded-xl sm:p-5",
           "rounded-t-2xl pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-5",
           !preview && "sheet-up",
         )}
       >
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-fg/20 sm:hidden" />
-        <ProjectCover src={project.image} />
-        <div className="mt-3 flex items-start justify-between gap-3">
+        <div className="flex items-start justify-between gap-3">
           <div>
             <p className={cn("font-mono text-[0.625rem] tracking-[0.18em] uppercase", pillarText(project.pillar))}>
-              {ui.pillarLabels[project.pillar]} · {project.year}
+              {ui.pillarLabels[project.pillar]}
             </p>
             <h2 className="mt-1 font-display text-xl font-semibold tracking-tight text-display">{project.title}</h2>
           </div>
@@ -271,15 +258,8 @@ function ProjectCard({
             </button>
           )}
         </div>
-        <p className="mt-3 text-sm leading-relaxed text-fg">{project.hook[lang]}</p>
-        <p className="mt-2 text-sm leading-relaxed text-muted">{project.description[lang]}</p>
-        <p className="mt-3 font-mono text-[0.625rem] tracking-[0.08em] text-subtle uppercase">
-          {ui.role} · {project.role[lang]}
-        </p>
-        <p className="mt-2 font-mono text-[0.625rem] tracking-[0.08em] text-subtle uppercase sm:hidden">
-          {project.tags.join(" · ")}
-        </p>
-        <ul className="mt-3 hidden flex-wrap gap-1.5 sm:flex">
+        <p className="mt-3 text-sm leading-relaxed text-muted">{project.description[lang]}</p>
+        <ul className="mt-4 flex flex-wrap gap-1.5">
           {project.tags.map((tag) => (
             <li
               key={tag}
@@ -289,12 +269,12 @@ function ProjectCard({
             </li>
           ))}
         </ul>
-        <div className="mt-4 flex gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           <a
             href={project.github}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-md bg-accent px-4 font-medium text-accent-fg transition-transform duration-150 ease-out active:scale-[0.96] sm:flex-none"
+            className="inline-flex h-11 items-center gap-2 rounded-md bg-accent px-4 font-medium text-accent-fg transition-transform duration-150 ease-out active:scale-[0.96]"
           >
             <Github className="size-3.5" />
             {ui.repository}
@@ -304,7 +284,7 @@ function ProjectCard({
               href={project.live}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-md px-4 text-fg shadow-[var(--shadow-border)] transition-transform duration-150 ease-out hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96]"
+              className="inline-flex h-11 items-center gap-2 rounded-md px-4 text-fg shadow-[var(--shadow-border)] transition-transform duration-150 ease-out hover:shadow-[var(--shadow-border-hover)] active:scale-[0.96]"
             >
               <ExternalLink className="size-3.5" />
               {ui.live}

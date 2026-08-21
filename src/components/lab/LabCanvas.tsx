@@ -201,6 +201,7 @@ function NodeMesh({
   const filter = useLab((s) => s.filter);
   const select = useLab((s) => s.select);
   const hover = useLab((s) => s.hover);
+  const releaseHover = useLab((s) => s.releaseHover);
   const dismissHint = useLab((s) => s.dismissHint);
   const active = selectedId === id || hoveredId === id;
   const dimmed = filter !== "all" && filter !== pillar;
@@ -236,8 +237,8 @@ function NodeMesh({
           document.body.style.cursor = "pointer";
         }}
         onPointerOut={() => {
-          hover(null);
           document.body.style.cursor = "grab";
+          releaseHover(id);
         }}
         onClick={(e) => {
           e.stopPropagation();
@@ -262,6 +263,7 @@ function NodeMesh({
         sprite
         distanceFactor={7.2}
         occlude={false}
+        pointerEvents="none"
         style={{ pointerEvents: "none", userSelect: "none" }}
       >
         <div
