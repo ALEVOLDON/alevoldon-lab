@@ -9,14 +9,14 @@ export function ContactPanel() {
     <div className="absolute inset-0 z-20 overflow-y-auto sm:overflow-hidden">
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_20%,color-mix(in_oklab,var(--color-bg)_40%,transparent)_58%,var(--color-bg)_100%)] sm:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--color-bg)_82%,transparent)_0%,color-mix(in_oklab,var(--color-bg)_35%,transparent)_48%,transparent_100%)]" />
       <div className="relative flex min-h-dvh items-end sm:items-center">
-        <div className="relative w-full px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:max-w-xl sm:px-10 sm:pt-28 sm:pb-0">
-          <div className="hud-panel stagger-in rounded-2xl p-5 sm:bg-transparent sm:p-0 sm:shadow-none">
+        <div className="relative w-full px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:max-w-xl sm:px-12 sm:pt-28 sm:pb-0 lg:px-16">
+          <div className="hud-panel stagger-in rounded-2xl p-7 sm:p-8">
             <p className="font-mono text-[0.6875rem] tracking-[0.22em] text-accent uppercase">{ui.hire}</p>
-            <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-display sm:text-5xl">
+            <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-display sm:text-5xl">
               {ui.contactTitle}
             </h1>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-muted sm:text-base">{ui.contactBody}</p>
-            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-muted sm:text-base">{ui.contactBody}</p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <a
                 href={PROFILE.site}
                 target="_blank"
