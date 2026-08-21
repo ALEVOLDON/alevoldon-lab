@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Github, Mail, Volume2, VolumeX } from "lucide-react";
 import { PROFILE } from "@/lib/profile";
+import { assetUrl } from "@/lib/asset-url";
 import { useLab, useUi } from "@/lib/store";
 import { setLabAudioMuted, startLabAudio } from "@/lib/audio";
 
@@ -40,7 +41,7 @@ export function SiteNav() {
           aria-label={ui.home}
         >
           <img
-            src={PROFILE.avatar}
+            src={assetUrl(PROFILE.avatar)}
             alt=""
             width={28}
             height={28}

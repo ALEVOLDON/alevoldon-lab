@@ -51,7 +51,8 @@ npm run preview
 | Command | |
 | --- | --- |
 | `npm run dev` | Development, `0.0.0.0:8080` |
-| `npm run build` | Production build |
+| `npm run build` | Production build (Vercel / SSR) |
+| `npm run build:pages` | Static GitHub Pages output → `pages-dist/` |
 | `npm run preview` | Serve the production build |
 | `npm run typecheck` | TypeScript |
 
@@ -66,6 +67,20 @@ public/             Avatar, favicon, share card
 ```
 
 Deep link a work: `/lab?p=jmf-radio`
+
+## GitHub Pages
+
+The lab is a static SPA on GitHub Pages at **https://alevoldon.github.io/alevoldon-lab/**.
+
+Push to `main` (or run the **Deploy GitHub Pages** workflow) to publish. First time: in the repo, **Settings → Pages → Source → GitHub Actions**.
+
+```bash
+npm run build:pages
+```
+
+Writes static files to `pages-dist/` (`index.html`, `404.html` for client routes, `.nojekyll`). Default `npm run build` is still the Vercel/SSR target.
+
+Custom domain at the site root: set `BASE_PATH=/` on the workflow and add a `CNAME`.
 
 ## Safety
 
@@ -90,3 +105,5 @@ npm run dev
 ```
 
 Открой `http://localhost:8080`. В шапке — переключатель **EN / RU**. Контакт: [alevoldon.com](https://alevoldon.com).
+
+GitHub Pages: **https://alevoldon.github.io/alevoldon-lab/** — публикация после пуша в `main`.

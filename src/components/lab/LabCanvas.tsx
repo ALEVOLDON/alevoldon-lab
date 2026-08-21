@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
@@ -369,6 +369,15 @@ function Scene() {
 }
 
 export function LabCanvas() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  if (!mounted) return <div className="absolute inset-0 bg-bg" aria-hidden="true" />;
+  return <LabCanvasGl />;
+}
+
+function LabCanvasGl() {
   return (
     <Canvas
       className="absolute inset-0"

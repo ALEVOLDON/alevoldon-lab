@@ -11,6 +11,8 @@ import { grokPwaPlugin } from "./scripts/grok-pwa-plugin.mjs";
 // @ts-expect-error JS plugin alongside the TS vite config
 import { appEnvPlugin } from "./scripts/app-env-plugin.mjs";
 import { isMigrationFile } from "./scripts/migration-plan.mjs";
+// @ts-expect-error JS helper alongside the TS vite config
+import { isPagesBuild, resolvePagesBase, routerBasepathFromBase } from "./scripts/pages-base.mjs";
 
 /** The files `src/lib/db.ts` globs — same directory, same non-recursive scope. */
 function hasGlobbedMigrations(root: string): boolean {
@@ -145,7 +147,12 @@ function authPopupPlugin(): Plugin {
 // `0.0.0.0:8080` is the live-preview contract — don't change host/port.
 // The dev server starts once `src/router.tsx` and `src/routes/` exist — see
 // AGENTS.md § "First scaffold".
+const pages = isPagesBuild();
+const pagesBase = pages ? resolvePagesBase() : "/";
+const routerBasepath = routerBasepathFromBase(pagesBase);
+
 export default defineConfig(({ command, isPreview }) => ({
+  base: pagesBase,
   server: {
     host: "0.0.0.0",
     port: 8080,
@@ -166,17 +173,37 @@ export default defineConfig(({ command, isPreview }) => ({
     // PWA head + ?install=1 tutorial page; runs before Start/Nitro.
     grokPwaPlugin(),
     tailwindcss(),
-    tanstackStart(),
+    tanstackStart({
+      ...(routerBasepath ? { router: { basepath: routerBasepath } } : {}),
+      ...(pages
+        ? {
+            spa: { enabled: true, prerender: { crawlLinks: true } },
+            prerender: {
+              enabled: true,
+              crawlLinks: true,
+              failOnError: true,
+              // HTML links include the Vite base; skip those so we don't
+              // write a nested /alevoldon-lab/alevoldon-lab tree.
+              filter: ({ path }: { path: string }) =>
+                !routerBasepath ||
+                (path !== routerBasepath && !path.startsWith(`${routerBasepath}/`)),
+            },
+            pages: [{ path: "/" }, { path: "/lab" }, { path: "/contact" }],
+          }
+        : {}),
+    }),
     ...(command === "build" || isPreview
-      ? [
-          nitro({
-            preset: "vercel",
-            // Auto-registers server/middleware/* (the PWA install page +
-            // manifest + head-tag middleware). Nitro v3 defaults serverDir to
-            // false, so removing this silently unwires /?install=1 on deploys.
-            serverDir: "./server",
-          }),
-        ]
+      ? pages
+        ? []
+        : [
+            nitro({
+              preset: "vercel",
+              // Auto-registers server/middleware/* (the PWA install page +
+              // manifest + head-tag middleware). Nitro v3 defaults serverDir to
+              // false, so removing this silently unwires /?install=1 on deploys.
+              serverDir: "./server",
+            }),
+          ]
       : []),
     viteReact(),
   ],
