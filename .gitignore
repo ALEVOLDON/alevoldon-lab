@@ -1,0 +1,42 @@
+# Dependencies and build
+node_modules/
+dist/
+.output/
+.nitro/
+.vercel/
+.vinxi/
+*.tsbuildinfo
+
+# Secrets and local env — never commit
+.env
+.env.*
+!.env.example
+
+# Logs and OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor
+.idea/
+.vscode/
+*.swp
+
+# QA / sandbox artifacts (not part of the product)
+screenshots/
+artifacts/
+AGENTS.md
+Agents.md
+public/__grok/
+
+# Grok platform internals except the public auth-off flag
+.grok/*
+!.grok/app-env.json
+
+# Test / coverage
+coverage/
+playwright-report/
+test-results/
+blob-report/
